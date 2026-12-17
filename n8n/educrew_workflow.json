@@ -1,14 +1,14 @@
 {
-  "name": "EduCrew AI - Approval Email",
+  "name": "EduCrew AI - Approval Email Demo",
   "nodes": [
     {
       "parameters": { "httpMethod": "POST", "path": "educrew", "responseMode": "responseNode", "options": {} },
-      "id": "a1", "name": "Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2,
+      "id": "a1", "name": "Application Trigger", "type": "n8n-nodes-base.webhook", "typeVersion": 2,
       "position": [0, 0], "webhookId": "educrew"
     },
     {
       "parameters": {
-        "jsCode": "const data = $input.first().json.body;\nconst store = $getWorkflowStaticData('global');\nstore.results = (store.results || []).slice(-49);\nconst record = { document: data.document, decision: data.approval?.decision, decided_at: data.approval?.timestamp, received_at: new Date().toISOString() };\nstore.results.push(record);\nreturn [{ json: { ...data, record } }];"
+        "jsCode": "const data = $input.first().json.body;\nconst student = data.student || { name: 'Demo Student', roll_no: 'CSE-3A-042', course: 'Database Management Systems' };\nconst store = $getWorkflowStaticData('global');\nstore.results = (store.results || []).slice(-49);\nconst record = { student: student.name, roll_no: student.roll_no, document: data.document, decision: data.approval?.decision, decided_at: data.approval?.timestamp, received_at: new Date().toISOString() };\nstore.results.push(record);\nreturn [{ json: { ...data, student, record } }];"
       },
       "id": "a2", "name": "Record Result", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [220, 0]
     },
@@ -26,50 +26,50 @@
         },
         "options": {}
       },
-      "id": "a3", "name": "Is Approved?", "type": "n8n-nodes-base.if", "typeVersion": 2, "position": [440, 0]
+      "id": "a3", "name": "Check Approval", "type": "n8n-nodes-base.if", "typeVersion": 2, "position": [440, 0]
     },
     {
       "parameters": {
-        "fromEmail": "={{ $json.test_email }}",
-        "toEmail": "={{ $json.test_email }}",
+        "fromEmail": "={{ $json.test_email || $json.student.email }}",
+        "toEmail": "={{ $json.test_email || $json.student.email }}",
         "subject": "=EduCrew AI - Approved study material: {{ $json.document }}",
         "emailFormat": "text",
-        "text": "=Approved at {{ $json.approval.timestamp }}\n\nSTUDY NOTES\n{{ $json.notes }}\n\nQUIZ\n{{ $json.questions.map((q, i) => `Q${i+1}. ${q.question}\\nA) ${q.options.A}\\nB) ${q.options.B}\\nC) ${q.options.C}\\nD) ${q.options.D}\\nAnswer: ${q.answer} - ${q.explanation}`).join('\\n\\n') }}",
+        "text": "=Hello {{ $json.student.name }} ({{ $json.student.roll_no }}),\n\nYour study material was approved at {{ $json.approval.timestamp }}.\n\nSTUDY NOTES\n{{ $json.notes }}\n\nQUIZ\n{{ $json.questions.map((q, i) => `Q${i+1}. ${q.question}\\nA) ${q.options.A}\\nB) ${q.options.B}\\nC) ${q.options.C}\\nD) ${q.options.D}\\nAnswer: ${q.answer} - ${q.explanation}`).join('\\n\\n') }}",
         "options": {}
       },
-      "id": "a4", "name": "Send Email (SMTP)", "type": "n8n-nodes-base.emailSend", "typeVersion": 2.1,
+      "id": "a4", "name": "Email Action", "type": "n8n-nodes-base.emailSend", "typeVersion": 2.1,
       "position": [660, -100], "onError": "continueRegularOutput",
       "credentials": { "smtp": { "id": "", "name": "SMTP account" } }
     },
     {
       "parameters": {
-        "jsCode": "const out = $input.first().json;\nconst ok = !out.error;\nconst status = { email_status: ok ? 'ACCEPTED_BY_SMTP_SERVER' : 'FAILED', error: out.error ? JSON.stringify(out.error) : null, recorded_at: new Date().toISOString() };\nconst store = $getWorkflowStaticData('global');\nstore.emails = (store.emails || []).slice(-49);\nstore.emails.push(status);\nreturn [{ json: status }];"
+        "jsCode": "return [{ json: { skipped: true } }];"
       },
-      "id": "a5", "name": "Record Email Status", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [880, -100]
+      "id": "a5", "name": "Skip Email", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [660, 100]
     },
     {
       "parameters": {
-        "jsCode": "return [{ json: { email_status: 'NOT_SENT', reason: 'Content was not approved by a human', recorded_at: new Date().toISOString() } }];"
+        "jsCode": "const out = $input.first().json;\nconst email_status = out.skipped ? 'NOT_SENT_REJECTED' : (out.error ? 'FAILED' : 'ACCEPTED_BY_SMTP_SERVER');\nconst t = new Date().toISOString();\nconst status = {\n  execution: 'ACTUAL_N8N',\n  email_status,\n  error: out.error ? JSON.stringify(out.error) : null,\n  steps: [\n    { node: 'Application Trigger', status: 'done', time: t, detail: 'Webhook received' },\n    { node: 'Record Result', status: 'done', time: t, detail: 'Result stored in workflow data' },\n    { node: 'Check Approval', status: 'done', time: t, detail: out.skipped ? 'REJECTED: no-email branch' : 'APPROVED: email branch' },\n    { node: 'Email Action', status: out.skipped ? 'skipped' : (out.error ? 'failed' : 'done'), time: t, detail: out.skipped ? 'Skipped: not approved' : (out.error ? 'SMTP error' : 'SMTP server accepted the email') },\n    { node: 'Execution Status', status: 'done', time: t, detail: email_status }\n  ]\n};\nconst store = $getWorkflowStaticData('global');\nstore.emails = (store.emails || []).slice(-49);\nstore.emails.push({ email_status, recorded_at: t });\nreturn [{ json: status }];"
       },
-      "id": "a6", "name": "Record Not Sent", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [660, 100]
+      "id": "a6", "name": "Execution Status", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [880, 0]
     },
     {
       "parameters": { "respondWith": "json", "responseBody": "={{ JSON.stringify($json) }}", "options": {} },
-      "id": "a7", "name": "Respond", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.1, "position": [1100, 0]
+      "id": "a7", "name": "Respond to App", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.1, "position": [1100, 0]
     }
   ],
   "connections": {
-    "Webhook": { "main": [[{ "node": "Record Result", "type": "main", "index": 0 }]] },
-    "Record Result": { "main": [[{ "node": "Is Approved?", "type": "main", "index": 0 }]] },
-    "Is Approved?": {
+    "Application Trigger": { "main": [[{ "node": "Record Result", "type": "main", "index": 0 }]] },
+    "Record Result": { "main": [[{ "node": "Check Approval", "type": "main", "index": 0 }]] },
+    "Check Approval": {
       "main": [
-        [{ "node": "Send Email (SMTP)", "type": "main", "index": 0 }],
-        [{ "node": "Record Not Sent", "type": "main", "index": 0 }]
+        [{ "node": "Email Action", "type": "main", "index": 0 }],
+        [{ "node": "Skip Email", "type": "main", "index": 0 }]
       ]
     },
-    "Send Email (SMTP)": { "main": [[{ "node": "Record Email Status", "type": "main", "index": 0 }]] },
-    "Record Email Status": { "main": [[{ "node": "Respond", "type": "main", "index": 0 }]] },
-    "Record Not Sent": { "main": [[{ "node": "Respond", "type": "main", "index": 0 }]] }
+    "Email Action": { "main": [[{ "node": "Execution Status", "type": "main", "index": 0 }]] },
+    "Skip Email": { "main": [[{ "node": "Execution Status", "type": "main", "index": 0 }]] },
+    "Execution Status": { "main": [[{ "node": "Respond to App", "type": "main", "index": 0 }]] }
   },
   "settings": { "executionOrder": "v1" },
   "active": false

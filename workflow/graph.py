@@ -12,6 +12,7 @@ from langgraph.graph import END, START, StateGraph
 
 from a2a_specialist import client as a2a
 from agents import crew_agents, demo_data
+from n8n import demo as n8n_demo
 from rag.rag import RAGStore, format_passages
 
 APPROVAL_LOG = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "approvals.jsonl")
@@ -166,16 +167,18 @@ def ready_for_review(s):
 
 def n8n_automation(s):
     url = os.getenv("N8N_WEBHOOK_URL")
-    if not url:
-        return {"n8n": {"status": "NOT SENT (simulated): N8N_WEBHOOK_URL is not set, so no webhook call and no email"},
-                "log": _log(s, "n8n skipped (not configured)")}
     payload = {"document": s.get("filename"), "approval": s["approval"], "notes": s.get("notes"),
                "questions": s.get("questions"), "reviews": s.get("reviews"), "conflicts": s.get("conflicts"),
-               "missing_evidence": s.get("missing_evidence"), "test_email": os.getenv("TEST_EMAIL", "")}
+               "missing_evidence": s.get("missing_evidence"), "test_email": os.getenv("TEST_EMAIL", ""),
+               "student": n8n_demo.DEMO_STUDENT}
+    if not url:  # no real n8n: clearly labelled simulation, nothing is sent
+        res = n8n_demo.simulate(payload)
+        return {"n8n": res, "log": _log(s, "n8n DEMO simulation (no webhook configured)")}
     try:
         r = httpx.post(url, json=payload, timeout=30)
         body = r.json() if "json" in r.headers.get("content-type", "") else {"raw": r.text}
-        res = {"status": f"HTTP {r.status_code}", "response": body}
+        res = {"mode": "ACTUAL", "status": f"ACTUAL n8n call: HTTP {r.status_code}", "response": body,
+               "email_status": body.get("email_status", "UNKNOWN"), "steps": body.get("steps", [])}
     except Exception as e:
-        res = {"status": f"n8n call failed: {e}"}
+        res = {"mode": "ACTUAL", "status": f"ACTUAL n8n call failed: {e}", "email_status": "NOT_SENT", "steps": []}
     return {"n8n": res, "log": _log(s, f"n8n: {res['status']}")}

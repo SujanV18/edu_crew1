@@ -74,7 +74,13 @@ The UI shows the conflicting answer, the supporting passage (with page) and the 
 Section 3 of the UI shows notes, questions, answers, citations, reviewer feedback and conflicts, with **APPROVE** and **REJECT** buttons. The decision and timestamp are stored in state and in `data/approvals.jsonl`. Nothing is sent to n8n before a decision. Rejected results are sent with `decision: REJECTED` for record-keeping, and n8n does not email them.
 
 ## n8n integration (`n8n/educrew_workflow.json`)
-Webhook (`POST /webhook/educrew`) → Record Result (workflow static data) → Is Approved? → Send Email (SMTP) → Record Email Status → Respond. Unapproved results go to Record Not Sent. The response (`email_status`) is shown in the UI. `ACCEPTED_BY_SMTP_SERVER` means the SMTP server took the email. Check the test inbox yourself to confirm it arrived.
+Application Trigger (webhook `POST /webhook/educrew`) → Record Result → Check Approval → Email Action (SMTP) or Skip Email → Execution Status → Respond to App. The app shows each step's status in the **n8n / Email Status** section.
+
+- **Demo execution:** if `N8N_WEBHOOK_URL` is empty, `n8n/demo.py` simulates the same five steps with dummy student data. It is labelled DEMO SIMULATION, and no email is sent.
+- **Actual n8n execution:** if `N8N_WEBHOOK_URL` is set, the app calls the real webhook and shows the steps n8n returns.
+- **Actual email delivery:** `ACCEPTED_BY_SMTP_SERVER` only means the SMTP server took the email. Check the test inbox to confirm delivery.
+
+Test the imported workflow without the app: `curl -X POST http://localhost:5678/webhook/educrew -H "Content-Type: application/json" -d @n8n/sample_payload.json`
 
 **Import and configure:**
 1. Start n8n: `npx n8n` (or Docker: `docker run -it --rm -p 5678:5678 n8nio/n8n`), open http://localhost:5678.

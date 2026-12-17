@@ -119,7 +119,7 @@ def test_full_graph_human_approval_and_n8n_webhook(monkeypatch, tmp_path, decisi
 def test_n8n_workflow_json_is_valid():
     wfj = json.load(open(os.path.join(ROOT, "n8n", "educrew_workflow.json"), encoding="utf-8"))
     names = {n["name"] for n in wfj["nodes"]}
-    assert {"Webhook", "Record Result", "Is Approved?", "Send Email (SMTP)", "Record Email Status"} <= names
+    assert {"Application Trigger", "Record Result", "Check Approval", "Email Action", "Execution Status"} <= names
     for src, conn in wfj["connections"].items():
         assert src in names
         for branch in conn["main"]:
@@ -143,4 +143,5 @@ def test_demo_mode_runs_without_groq(monkeypatch, tmp_path):
     assert s["escalated"] and s["conflicts"][0]["index"] == 4
     g.update_state(cfg, {"approval_decision": "APPROVED"})
     final = g.invoke(None, cfg)
-    assert final["n8n"]["status"].startswith("NOT SENT")
+    assert final["n8n"]["mode"] == "DEMO" and final["n8n"]["email_status"] == "SIMULATED_NOT_SENT"
+    assert [st["node"] for st in final["n8n"]["steps"]] == ["Application Trigger", "Record Result", "Check Approval", "Email Action", "Execution Status"]

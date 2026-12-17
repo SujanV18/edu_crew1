@@ -1,0 +1,13 @@
+{
+  "document": "dbms_basics.pdf",
+  "student": {"name": "Demo Student", "roll_no": "CSE-3A-042", "course": "Database Management Systems", "email": "demo.student@example.com"},
+  "approval": {"decision": "APPROVED", "timestamp": "2026-12-17T10:00:00", "escalated": false, "document": "dbms_basics.pdf"},
+  "notes": "- A primary key uniquely identifies each row and cannot be NULL.\n- ACID = Atomicity, Consistency, Isolation, Durability.",
+  "questions": [
+    {"question": "In ACID, what does the letter A stand for?",
+     "options": {"A": "Availability", "B": "Atomicity", "C": "Accuracy", "D": "Authorization"},
+     "answer": "B", "explanation": "ACID stands for Atomicity, Consistency, Isolation and Durability."}
+  ],
+  "reviews": [], "conflicts": [], "missing_evidence": [],
+  "test_email": ""
+}
