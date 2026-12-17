@@ -1,0 +1,76 @@
+{
+  "name": "EduCrew AI - Approval Email",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "educrew", "responseMode": "responseNode", "options": {} },
+      "id": "a1", "name": "Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2,
+      "position": [0, 0], "webhookId": "educrew"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.body;\nconst store = $getWorkflowStaticData('global');\nstore.results = (store.results || []).slice(-49);\nconst record = { document: data.document, decision: data.approval?.decision, decided_at: data.approval?.timestamp, received_at: new Date().toISOString() };\nstore.results.push(record);\nreturn [{ json: { ...data, record } }];"
+      },
+      "id": "a2", "name": "Record Result", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "c1", "leftValue": "={{ $json.approval.decision }}", "rightValue": "APPROVED",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a3", "name": "Is Approved?", "type": "n8n-nodes-base.if", "typeVersion": 2, "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.test_email }}",
+        "toEmail": "={{ $json.test_email }}",
+        "subject": "=EduCrew AI - Approved study material: {{ $json.document }}",
+        "emailFormat": "text",
+        "text": "=Approved at {{ $json.approval.timestamp }}\n\nSTUDY NOTES\n{{ $json.notes }}\n\nQUIZ\n{{ $json.questions.map((q, i) => `Q${i+1}. ${q.question}\\nA) ${q.options.A}\\nB) ${q.options.B}\\nC) ${q.options.C}\\nD) ${q.options.D}\\nAnswer: ${q.answer} - ${q.explanation}`).join('\\n\\n') }}",
+        "options": {}
+      },
+      "id": "a4", "name": "Send Email (SMTP)", "type": "n8n-nodes-base.emailSend", "typeVersion": 2.1,
+      "position": [660, -100], "onError": "continueRegularOutput",
+      "credentials": { "smtp": { "id": "", "name": "SMTP account" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = $input.first().json;\nconst ok = !out.error;\nconst status = { email_status: ok ? 'ACCEPTED_BY_SMTP_SERVER' : 'FAILED', error: out.error ? JSON.stringify(out.error) : null, recorded_at: new Date().toISOString() };\nconst store = $getWorkflowStaticData('global');\nstore.emails = (store.emails || []).slice(-49);\nstore.emails.push(status);\nreturn [{ json: status }];"
+      },
+      "id": "a5", "name": "Record Email Status", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [880, -100]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { email_status: 'NOT_SENT', reason: 'Content was not approved by a human', recorded_at: new Date().toISOString() } }];"
+      },
+      "id": "a6", "name": "Record Not Sent", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [660, 100]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{ JSON.stringify($json) }}", "options": {} },
+      "id": "a7", "name": "Respond", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.1, "position": [1100, 0]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Record Result", "type": "main", "index": 0 }]] },
+    "Record Result": { "main": [[{ "node": "Is Approved?", "type": "main", "index": 0 }]] },
+    "Is Approved?": {
+      "main": [
+        [{ "node": "Send Email (SMTP)", "type": "main", "index": 0 }],
+        [{ "node": "Record Not Sent", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send Email (SMTP)": { "main": [[{ "node": "Record Email Status", "type": "main", "index": 0 }]] },
+    "Record Email Status": { "main": [[{ "node": "Respond", "type": "main", "index": 0 }]] },
+    "Record Not Sent": { "main": [[{ "node": "Respond", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}

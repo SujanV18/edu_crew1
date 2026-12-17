@@ -1,0 +1,11 @@
+crewai[litellm]
+langgraph
+chromadb
+sentence-transformers
+streamlit
+fastapi
+uvicorn
+httpx
+pypdf
+python-dotenv
+pytest
