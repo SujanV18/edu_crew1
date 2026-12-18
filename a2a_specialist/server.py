@@ -14,7 +14,7 @@ from agents.demo_data import DEMO_SPECIALIST
 
 load_dotenv()
 BASE_URL = os.getenv("A2A_SPECIALIST_URL", "http://localhost:8001")
-app = FastAPI(title="EduCrew A2A Technical Specialist")
+app = FastAPI(title="Crazy Study Guide A2A Technical Specialist")
 
 AGENT_CARD = {
     "protocolVersion": "0.3.0",

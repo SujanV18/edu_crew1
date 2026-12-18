@@ -1,4 +1,4 @@
-# EduCrew AI – Architecture
+# Crazy Study Guide – Architecture
 
 ```mermaid
 flowchart TD

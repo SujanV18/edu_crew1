@@ -1,4 +1,4 @@
-"""EduCrew AI - Streamlit UI. Run: streamlit run app.py"""
+"""Crazy Study Guide - Streamlit UI. Run: streamlit run app.py"""
 import html
 import os
 import shutil
@@ -16,7 +16,7 @@ SAMPLES = os.path.join(os.path.dirname(__file__), "sample_documents")
 A2A_URL = os.getenv("A2A_SPECIALIST_URL", "http://localhost:8001")
 e = html.escape  # every piece of dynamic text shown inside HTML is escaped
 
-st.set_page_config(page_title="EduCrew AI", page_icon="🎓", layout="wide")
+st.set_page_config(page_title="Crazy Study Guide", page_icon="🎓", layout="wide")
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
@@ -166,7 +166,7 @@ r = ss.result
 
 # Sidebar
 with st.sidebar:
-    st.markdown('<div class="side-logo">🎓 EduCrew AI</div><div class="side-sub">Multi-Agent Study Material '
+    st.markdown('<div class="side-logo">🎓 Crazy Study Guide</div><div class="side-sub">Multi-Agent Study Material '
                 '& Quiz Generator</div>', unsafe_allow_html=True)
     st.markdown('<div class="nav"><a href="#dashboard">📊 Dashboard</a><a href="#upload">📄 Document Upload</a>'
                 '<a href="#agents">🤖 Agent Activity</a><a href="#notes">📘 Study Material</a>'
@@ -187,7 +187,7 @@ with st.sidebar:
         st.caption("Start it with: uvicorn a2a_specialist.server:app --port 8001")
 
 # Hero
-st.markdown('<div class="hero"><h1>🎓 EduCrew AI</h1><p>Upload study material, let three AI agents create notes '
+st.markdown('<div class="hero"><h1>🎓 Crazy Study Guide</h1><p>Upload study material, let three AI agents create notes '
             'and a quiz from it, check every answer against the document, then approve and send.</p>'
             '<div class="badge-row">' + "".join(f'<span class="tech">{t}</span>' for t in
             ["CrewAI", "LangGraph", "RAG · ChromaDB", "Sentence Transformers", "A2A Protocol", "Groq", "n8n", "Streamlit"])

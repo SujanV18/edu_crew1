@@ -1,5 +1,5 @@
 {
-  "name": "EduCrew AI - Approval Email Demo",
+  "name": "Crazy Study Guide - Approval Email Demo",
   "nodes": [
     {
       "parameters": { "httpMethod": "POST", "path": "educrew", "responseMode": "responseNode", "options": {} },
@@ -32,7 +32,7 @@
       "parameters": {
         "fromEmail": "={{ $json.test_email || $json.student.email }}",
         "toEmail": "={{ $json.test_email || $json.student.email }}",
-        "subject": "=EduCrew AI - Approved study material: {{ $json.document }}",
+        "subject": "=Crazy Study Guide - Approved study material: {{ $json.document }}",
         "emailFormat": "text",
         "text": "=Hello {{ $json.student.name }} ({{ $json.student.roll_no }}),\n\nYour study material was approved at {{ $json.approval.timestamp }}.\n\nSTUDY NOTES\n{{ $json.notes }}\n\nQUIZ\n{{ $json.questions.map((q, i) => `Q${i+1}. ${q.question}\\nA) ${q.options.A}\\nB) ${q.options.B}\\nC) ${q.options.C}\\nD) ${q.options.D}\\nAnswer: ${q.answer} - ${q.explanation}`).join('\\n\\n') }}",
         "options": {}

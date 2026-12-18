@@ -33,6 +33,6 @@ def simulate(payload):
         "status": "DEMO SIMULATION: no n8n webhook configured, so the workflow was simulated and no email was sent",
         "email_status": "SIMULATED_NOT_SENT" if approved else "NOT_SENT_REJECTED",
         "steps": steps,
-        "email_preview": {"to": to, "subject": f"EduCrew AI - Approved study material: {payload.get('document')}"}
+        "email_preview": {"to": to, "subject": f"Crazy Study Guide - Approved study material: {payload.get('document')}"}
         if approved else None,
     }
