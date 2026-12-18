@@ -19,94 +19,126 @@ e = html.escape  # every piece of dynamic text shown inside HTML is escaped
 st.set_page_config(page_title="EduCrew AI", page_icon="🎓", layout="wide")
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-html, body, [class*="css"], .stMarkdown, button, input { font-family: 'Poppins', sans-serif; }
-.stApp { background: linear-gradient(180deg, #f5f3ff 0%, #eef4ff 45%, #ffffff 100%); }
-.block-container { padding-top: 2rem; max-width: 1200px; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+html, body, [class*="css"], .stMarkdown, button, input, textarea { font-family: 'Inter', sans-serif; }
+.stApp { background:
+  radial-gradient(1200px 500px at 10% -10%, rgba(99,102,241,.18), transparent 60%),
+  radial-gradient(900px 500px at 100% 0%, rgba(168,85,247,.16), transparent 60%),
+  linear-gradient(180deg, #f8f7ff 0%, #f1f5ff 50%, #ffffff 100%); }
+.block-container { padding-top: 1.6rem; max-width: 1220px; }
 #MainMenu, footer { visibility: hidden; }
 
 /* Sidebar */
-section[data-testid="stSidebar"] { background: linear-gradient(180deg, #312e81 0%, #4c1d95 100%); }
-section[data-testid="stSidebar"] *:not(.pill) { color: #ffffff !important; }
-.side-logo { font-size: 1.5rem; font-weight: 700; margin-bottom: .2rem; }
-.side-sub { font-size: .8rem; opacity: .8; margin-bottom: 1.2rem; }
-.nav a { display: block; padding: .45rem .8rem; margin: .15rem 0; border-radius: 10px; text-decoration: none;
-         font-size: .9rem; transition: background .2s; }
-.nav a:hover { background: rgba(255,255,255,.15); }
-.svc { display: flex; justify-content: space-between; align-items: center; padding: .45rem .7rem; margin: .3rem 0;
-       background: rgba(255,255,255,.08); border-radius: 10px; font-size: .82rem; }
+section[data-testid="stSidebar"] { background: linear-gradient(195deg, #0f172a 0%, #1e1b4b 45%, #4c1d95 100%);
+  border-right: 1px solid rgba(255,255,255,.08); }
+section[data-testid="stSidebar"] *:not(.pill) { color: #e0e7ff !important; }
+.side-logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 700; margin-bottom: .1rem;
+  background: linear-gradient(90deg, #93c5fd, #c4b5fd, #f0abfc); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; }
+.side-sub { font-size: .78rem; opacity: .75; margin-bottom: 1.2rem; }
+.nav a { display: block; padding: .5rem .85rem; margin: .2rem 0; border-radius: 12px; text-decoration: none;
+  font-size: .9rem; border: 1px solid transparent; transition: all .2s; }
+.nav a:hover { background: rgba(255,255,255,.08); border-color: rgba(196,181,253,.35); transform: translateX(4px); }
+.svc { display: flex; justify-content: space-between; align-items: center; padding: .5rem .75rem; margin: .35rem 0;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; font-size: .82rem; }
 
 /* Hero */
-.hero { background: linear-gradient(120deg, #2563eb 0%, #6d28d9 60%, #9333ea 100%); color: #fff; padding: 2rem 2.2rem;
-        border-radius: 22px; box-shadow: 0 12px 30px rgba(79,70,229,.25); margin-bottom: 1.5rem; }
-.hero h1 { color: #fff; font-size: 2.1rem; font-weight: 700; margin: 0; padding: 0; }
-.hero p { margin: .4rem 0 0; opacity: .92; font-size: 1rem; }
+@keyframes shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+.hero { position: relative; overflow: hidden; color: #fff; padding: 2.3rem 2.4rem; border-radius: 26px; margin-bottom: 1.2rem;
+  background: linear-gradient(120deg, #1e3a8a, #4338ca, #7c3aed, #a21caf); background-size: 300% 300%;
+  animation: shift 14s ease infinite; box-shadow: 0 20px 45px rgba(67,56,202,.35); }
+.hero:after { content: ''; position: absolute; width: 320px; height: 320px; right: -80px; top: -120px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.28), transparent 70%); }
+.hero h1 { font-family: 'Space Grotesk', sans-serif; color: #fff; font-size: 2.4rem; font-weight: 700; margin: 0; padding: 0; letter-spacing: -.02em; }
+.hero p { margin: .5rem 0 0; opacity: .9; font-size: 1.02rem; max-width: 720px; }
+.badge-row { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.tech { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); padding: .25rem .75rem; border-radius: 999px;
+  font-size: .75rem; font-weight: 500; backdrop-filter: blur(6px); }
+
+/* Progress tracker */
+.track { display: flex; gap: .4rem; background: rgba(255,255,255,.75); backdrop-filter: blur(10px); border: 1px solid #e0e7ff;
+  border-radius: 18px; padding: .8rem; margin-bottom: 1rem; box-shadow: 0 6px 20px rgba(30,27,75,.06); flex-wrap: wrap; }
+.tstep { flex: 1 1 120px; display: flex; align-items: center; gap: .55rem; padding: .45rem .6rem; border-radius: 12px; font-size: .84rem;
+  font-weight: 600; color: #94a3b8; }
+.tdot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem;
+  background: #e2e8f0; color: #64748b; flex-shrink: 0; }
+.tstep.done { color: #312e81; }
+.tstep.done .tdot { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+.tstep.now { color: #4c1d95; background: #f5f3ff; }
+.tstep.now .tdot { background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff; box-shadow: 0 0 0 4px rgba(139,92,246,.2); }
 
 /* Section headings */
-.sec { display: flex; align-items: center; gap: .8rem; margin: 2.2rem 0 .9rem; scroll-margin-top: 4rem; }
-.sec-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-            background: linear-gradient(135deg, #3b82f6, #8b5cf6); font-size: 1.3rem; box-shadow: 0 6px 14px rgba(99,102,241,.3); }
-.sec-title { font-size: 1.35rem; font-weight: 600; color: #1e1b4b; line-height: 1.1; }
-.sec-sub { font-size: .85rem; color: #6b7280; }
+.sec { display: flex; align-items: center; gap: .85rem; margin: 2.4rem 0 1rem; scroll-margin-top: 4rem; }
+.sec-icon { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6 60%, #d946ef); font-size: 1.35rem; box-shadow: 0 8px 18px rgba(124,58,237,.32); }
+.sec-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.45rem; font-weight: 700; color: #1e1b4b; line-height: 1.1; letter-spacing: -.01em; }
+.sec-sub { font-size: .85rem; color: #64748b; }
 
 /* Cards */
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; }
 .qgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
 .agrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-.card { background: #fff; border-radius: 18px; padding: 1.2rem 1.3rem; box-shadow: 0 4px 18px rgba(30,27,75,.07);
-        border: 1px solid #ede9fe; transition: transform .2s, box-shadow .2s; }
-.card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(79,70,229,.15); }
-.metric-label { font-size: .78rem; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
-.metric-value { font-size: 1.25rem; font-weight: 700; color: #312e81; margin-top: .2rem; overflow-wrap: anywhere; }
-.agent { border-top: 5px solid var(--c); }
-.agent-head { display: flex; align-items: center; gap: .7rem; margin-bottom: .6rem; }
-.agent-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--c); display: flex; align-items: center;
-              justify-content: center; font-size: 1.4rem; }
-.agent-name { font-weight: 600; color: #1e1b4b; }
-.agent-role { font-size: .8rem; color: #6b7280; }
-.agent-out { font-size: .82rem; color: #374151; margin-top: .6rem; white-space: pre-wrap; max-height: 150px; overflow-y: auto; }
+.card { background: rgba(255,255,255,.88); backdrop-filter: blur(8px); border-radius: 20px; padding: 1.2rem 1.3rem;
+  box-shadow: 0 6px 22px rgba(30,27,75,.07); border: 1px solid #e9e5ff; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(79,70,229,.16); border-color: #c4b5fd; }
+.metric-label { font-size: .72rem; color: #64748b; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+.metric-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 700; margin-top: .25rem; overflow-wrap: anywhere;
+  background: linear-gradient(90deg, #1d4ed8, #7c3aed); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.metric-value .pill { -webkit-text-fill-color: currentColor; font-family: Inter, sans-serif; }
+.agent { position: relative; overflow: hidden; }
+.agent:before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--g); }
+.agent-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .7rem; }
+.agent-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--g); display: flex; align-items: center;
+  justify-content: center; font-size: 1.45rem; box-shadow: 0 6px 14px rgba(79,70,229,.25); }
+.agent-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #1e1b4b; }
+.agent-role { font-size: .78rem; color: #64748b; }
+.agent-out { font-size: .8rem; color: #334155; margin-top: .7rem; white-space: pre-wrap; max-height: 150px; overflow-y: auto;
+  background: #f8fafc; border-radius: 10px; padding: .55rem .65rem; }
 
 /* Pills */
-.pill { display: inline-block; padding: .18rem .7rem; border-radius: 999px; font-size: .74rem; font-weight: 600; }
+.pill { display: inline-block; padding: .2rem .72rem; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .02em; }
 .ok { background: #dcfce7; color: #166534 !important; }
 .warn { background: #fef3c7; color: #92400e !important; }
 .bad { background: #fee2e2; color: #991b1b !important; }
-.wait { background: #e5e7eb; color: #374151 !important; }
+.wait { background: #e2e8f0; color: #334155 !important; }
 .demo { background: #ede9fe; color: #5b21b6 !important; }
 .real { background: #dbeafe; color: #1e40af !important; }
 
 /* Quiz */
 .q { margin-bottom: 1rem; }
-.q-title { font-weight: 600; color: #1e1b4b; margin-bottom: .6rem; }
-.opt { padding: .45rem .8rem; border-radius: 10px; background: #f5f3ff; margin: .25rem 0; font-size: .9rem; }
-.opt.correct { background: linear-gradient(90deg, #dbeafe, #ede9fe); border-left: 4px solid #6d28d9; font-weight: 600; }
-.q-foot { font-size: .82rem; color: #4b5563; margin-top: .6rem; }
+.q-title { font-weight: 600; color: #1e1b4b; margin-bottom: .65rem; }
+.opt { padding: .5rem .85rem; border-radius: 12px; background: #f5f7ff; border: 1px solid #eef2ff; margin: .3rem 0; font-size: .9rem; }
+.opt.correct { background: linear-gradient(90deg, #e0e7ff, #f3e8ff); border: 1px solid #c4b5fd; border-left: 4px solid #7c3aed; font-weight: 600; }
+.q-foot { font-size: .82rem; color: #475569; margin-top: .65rem; }
 
 /* Alerts */
-.alert { padding: 1rem 1.2rem; border-radius: 14px; margin: .6rem 0; font-size: .92rem; }
-.alert.warn { border-left: 5px solid #f59e0b; }
-.alert.ok { border-left: 5px solid #22c55e; }
-.alert.demo { border-left: 5px solid #8b5cf6; }
-.alert.real { border-left: 5px solid #3b82f6; }
-.conflict { border-left: 5px solid #ef4444; }
+.alert { padding: 1rem 1.2rem; border-radius: 16px; margin: .6rem 0; font-size: .92rem; }
+.alert.warn { border-left: 5px solid #f59e0b; background: linear-gradient(90deg, #fffbeb, #ffffff); }
+.alert.ok { border-left: 5px solid #22c55e; background: linear-gradient(90deg, #f0fdf4, #ffffff); }
+.alert.demo { border-left: 5px solid #8b5cf6; background: linear-gradient(90deg, #f5f3ff, #ffffff); }
+.alert.real { border-left: 5px solid #3b82f6; background: linear-gradient(90deg, #eff6ff, #ffffff); }
+.conflict { border-left: 5px solid #ef4444; background: linear-gradient(90deg, #fef2f2, #ffffff); }
 
 /* n8n pipeline */
 .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; }
-.step { flex: 1 1 150px; background: #fff; border-radius: 14px; padding: .8rem; border: 2px solid var(--b);
-        box-shadow: 0 3px 12px rgba(30,27,75,.06); }
-.step-name { font-weight: 600; font-size: .88rem; color: #1e1b4b; }
-.step-detail { font-size: .76rem; color: #4b5563; margin-top: .35rem; }
+.step { flex: 1 1 150px; background: #fff; border-radius: 16px; padding: .85rem; border: 2px solid var(--b);
+  box-shadow: 0 4px 14px rgba(30,27,75,.06); }
+.step-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: .9rem; color: #1e1b4b; }
+.step-detail { font-size: .76rem; color: #475569; margin-top: .35rem; }
 .arrow { align-self: center; color: #8b5cf6; font-size: 1.3rem; font-weight: 700; }
 
 /* Buttons */
-.stButton button { border-radius: 12px; padding: .6rem 1.4rem; font-weight: 600; border: none;
-                   background: linear-gradient(120deg, #2563eb, #7c3aed); color: #fff;
-                   box-shadow: 0 6px 16px rgba(79,70,229,.3); transition: transform .15s, box-shadow .15s; }
-.stButton button:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(79,70,229,.4); color: #fff; }
-.st-key-reject .stButton button { background: linear-gradient(120deg, #ef4444, #db2777); box-shadow: 0 6px 16px rgba(239,68,68,.3); }
-.st-key-approve .stButton button { background: linear-gradient(120deg, #16a34a, #0d9488); box-shadow: 0 6px 16px rgba(22,163,74,.3); }
-.st-key-notes, .st-key-upload { background: #fff; border-radius: 18px; padding: 1.2rem 1.4rem;
-                                box-shadow: 0 4px 18px rgba(30,27,75,.07); border: 1px solid #ede9fe; }
+.stButton button { border-radius: 14px; padding: .65rem 1.5rem; font-weight: 700; border: none; letter-spacing: .01em;
+  background: linear-gradient(120deg, #2563eb, #7c3aed 60%, #c026d3); background-size: 200% 100%; color: #fff;
+  box-shadow: 0 8px 20px rgba(79,70,229,.32); transition: transform .15s, box-shadow .15s, background-position .4s; }
+.stButton button:hover { transform: translateY(-2px); background-position: 100% 0; box-shadow: 0 14px 28px rgba(124,58,237,.42); color: #fff; }
+.stButton button:active { transform: translateY(0); }
+.st-key-reject .stButton button { background: linear-gradient(120deg, #ef4444, #db2777); box-shadow: 0 8px 20px rgba(239,68,68,.3); }
+.st-key-approve .stButton button { background: linear-gradient(120deg, #16a34a, #0d9488); box-shadow: 0 8px 20px rgba(22,163,74,.3); }
+.st-key-notes, .st-key-upload { background: rgba(255,255,255,.9); border-radius: 20px; padding: 1.3rem 1.5rem;
+  box-shadow: 0 6px 22px rgba(30,27,75,.07); border: 1px solid #e9e5ff; }
+[data-testid="stFileUploaderDropzone"] { border: 2px dashed #c4b5fd; background: #faf8ff; border-radius: 14px; }
+details { border-radius: 14px !important; border: 1px solid #e9e5ff !important; background: rgba(255,255,255,.85); }
 </style>
 """, unsafe_allow_html=True)
 
@@ -156,8 +188,16 @@ with st.sidebar:
 
 # Hero
 st.markdown('<div class="hero"><h1>🎓 EduCrew AI</h1><p>Upload study material, let three AI agents create notes '
-            'and a quiz from it, check every answer against the document, then approve and send.</p></div>',
-            unsafe_allow_html=True)
+            'and a quiz from it, check every answer against the document, then approve and send.</p>'
+            '<div class="badge-row">' + "".join(f'<span class="tech">{t}</span>' for t in
+            ["CrewAI", "LangGraph", "RAG · ChromaDB", "Sentence Transformers", "A2A Protocol", "Groq", "n8n", "Streamlit"])
+            + '</div></div>', unsafe_allow_html=True)
+stage = 0 if not r else 2 if not r.get("approval") else 4
+labels = ["Upload", "Generate", "Review", "Approve", "Email"]
+st.markdown('<div class="track">' + "".join(
+    f'<div class="tstep {"done" if i < stage or (stage == 4 and i == 4) else "now" if i == stage else ""}">'
+    f'<div class="tdot">{"✓" if i < stage or (stage == 4 and i == 4) else i + 1}</div>{lab}</div>'
+    for i, lab in enumerate(labels)) + '</div>', unsafe_allow_html=True)
 if demo:
     st.markdown('<div class="alert demo card">🧪 <b>Demo mode:</b> PDF reading, RAG retrieval, the A2A HTTP call, '
                 'conflict detection and approval run for real. The agents\' text comes from predefined DBMS '
@@ -219,7 +259,7 @@ section("agents", "🤖", "Agent Activity", "Three CrewAI agents plus the extern
 def agent_card(icon, name, role, color, done, output):
     state = pill("Completed" + (" · demo" if r and r.get("demo") else ""), "ok") if done else pill("Waiting", "wait")
     out = f'<div class="agent-out">{e(output)}</div>' if output else ""
-    return (f'<div class="card agent" style="--c:{color}"><div class="agent-head"><div class="agent-icon">{icon}</div>'
+    return (f'<div class="card agent" style="--g:{color}"><div class="agent-head"><div class="agent-icon">{icon}</div>'
             f'<div><div class="agent-name">{name}</div><div class="agent-role">{role}</div></div></div>{state}{out}</div>')
 
 
@@ -228,12 +268,12 @@ sp = (r or {}).get("specialist")
 verdicts = "\n".join(f"Q{int(v['index'])+1}: {v['verdict']}" for v in rv)
 st.markdown(
     '<div class="agrid">'
-    + agent_card("🧠", "Content Analyst", "Finds key concepts, writes study notes", "#bfdbfe", bool(r and r.get("notes")),
+    + agent_card("🧠", "Content Analyst", "Finds key concepts, writes study notes", "linear-gradient(135deg,#60a5fa,#3b82f6)", bool(r and r.get("notes")),
                  f"{len((r or {}).get('passages', []))} passages analysed" if r else "")
-    + agent_card("📝", "Quiz Creator", "Writes 5 MCQs with answers", "#ddd6fe", bool(r and r.get("questions")),
+    + agent_card("📝", "Quiz Creator", "Writes 5 MCQs with answers", "linear-gradient(135deg,#a78bfa,#7c3aed)", bool(r and r.get("questions")),
                  f"{len(r['questions'])} questions created" if r else "")
-    + agent_card("🔍", "Accuracy Reviewer", "Checks answers against the document", "#fbcfe8", bool(rv), verdicts)
-    + agent_card("🌐", "A2A Specialist", "Separate service · JSON-RPC over HTTP", "#c7d2fe", bool(sp and sp["ok"]),
+    + agent_card("🔍", "Accuracy Reviewer", "Checks answers against the document", "linear-gradient(135deg,#f472b6,#db2777)", bool(rv), verdicts)
+    + agent_card("🌐", "A2A Specialist", "Separate service · JSON-RPC over HTTP", "linear-gradient(135deg,#818cf8,#4338ca)", bool(sp and sp["ok"]),
                  sp["response"] if sp else "")
     + '</div>', unsafe_allow_html=True)
 if r:
